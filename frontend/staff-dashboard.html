@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Staff Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .staff-greeting { background:linear-gradient(135deg,var(--ink) 0%,#2d3a4a 100%); border-radius:var(--r-xl); padding:28px 32px; margin-bottom:28px; display:flex; align-items:center; justify-content:space-between; color:#fff; box-shadow:0 4px 20px rgba(0,0,0,0.2); }
+  .sg-text h2 { font-size:22px; font-weight:800; margin-bottom:4px; }
+  .sg-text p  { font-size:14px; opacity:0.7; }
+  .sg-badge { background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:var(--r-md); padding:8px 16px; font-size:13px; font-weight:700; color:#fff; }
+  .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; align-items:center; }
+  .filter-bar .search-wrap { position:relative; flex:1; min-width:200px; }
+  .filter-bar .search-wrap input { width:100%; padding-left:36px; }
+  .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink-3); font-size:14px; pointer-events:none; }
+  .filter-chip { border:1.5px solid var(--border-2); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; cursor:pointer; background:var(--bg); color:var(--ink-2); transition:all 0.15s; white-space:nowrap; }
+  .filter-chip.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+  table { width:100%; border-collapse:collapse; background:var(--bg); border-radius:var(--r-xl); overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--border); }
+  thead { background:var(--bg-2); }
+  th { padding:12px 16px; text-align:left; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-3); white-space:nowrap; border-bottom:1px solid var(--border); }
+  td { padding:14px 16px; font-size:14px; color:var(--ink); border-bottom:1px solid var(--border-2); vertical-align:middle; }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody tr:hover { background:var(--bg-2); cursor:pointer; }
+  .td-title { font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .td-student { font-size:13px; color:var(--ink-2); }
+  .td-student small { display:block; color:var(--ink-3); font-size:11px; }
+  .cat-chip { display:inline-flex; align-items:center; gap:5px; background:var(--bg-3); border:1px solid var(--border); border-radius:20px; padding:3px 10px; font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap; }
+  .unassigned { font-size:12px; color:var(--ink-3); font-style:italic; }
+  .sort-select { border:1.5px solid var(--border-2); border-radius:var(--r-md); padding:8px 12px; font-family:inherit; font-size:13px; color:var(--ink-2); background:var(--bg); outline:none; cursor:pointer; }
+  .count-badge { background:var(--bg-3); border-radius:20px; padding:2px 10px; font-size:12px; font-weight:700; color:var(--ink-2); }
+  .table-wrap { overflow-x:auto; border-radius:var(--r-xl); }
+  @media(max-width:900px){ th:nth-child(4),td:nth-child(4),th:nth-child(6),td:nth-child(6){ display:none; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/staff-dashboard" class="active">Dashboard</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="avatar" id="userAvatar">ST</div>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <a href="/staff-dashboard" class="active"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+
+<div class="page-body with-sidebar">
+  <div class="page-content">
+
+    <div class="staff-greeting">
+      <div class="sg-text">
+        <h2 id="greetingText">Staff Dashboard</h2>
+        <p id="greetingSub">Loading...</p>
+      </div>
+      <div class="sg-badge" id="roleBadge">🔧 Service Staff</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="statTotal">—</div><div class="stat-lbl">Total Complaints</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--amber);"><div class="stat-num" style="color:var(--amber);" id="statOpen">—</div><div class="stat-lbl">Open</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--blue);"><div class="stat-num" style="color:var(--blue);" id="statProgress">—</div><div class="stat-lbl">In Progress</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--teal);"><div class="stat-num" style="color:var(--teal);" id="statResolved">—</div><div class="stat-lbl">Resolved</div></div>
+    </div>
+
+    <div class="page-heading" style="margin-bottom:16px;">
+      <div>
+        <h1>All Complaints <span class="count-badge" id="totalCount">0</span></h1>
+        <p>Click any row to view details and take action</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="form-input" id="searchInput" placeholder="Search by title, student, category..." oninput="renderTable()">
+      </div>
+      <button class="filter-chip active" data-status="" onclick="setFilter(this,'status')">All Status</button>
+      <button class="filter-chip" data-status="Open" onclick="setFilter(this,'status')">Open</button>
+      <button class="filter-chip" data-status="In Progress" onclick="setFilter(this,'status')">In Progress</button>
+      <button class="filter-chip" data-status="Resolved" onclick="setFilter(this,'status')">Resolved</button>
+      <button class="filter-chip" data-status="Pending" onclick="setFilter(this,'status')">Pending</button>
+      <select class="sort-select" id="sortSelect" onchange="renderTable()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="priority">By priority</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table id="complaintTable">
+        <thead>
+          <tr>
+            <th>#ID</th>
+            <th>Title</th>
+            <th>Student</th>
+            <th>Category</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Assigned To</th>
+            <th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--ink-3);">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let allComplaints=[];
+let activeStatus='';
+const CAT_ICONS={'IT / Technology':'🖥️','Maintenance':'🔧','Facilities':'🏗️','Canteen':'🍽️','Security':'🛡️','Other':'📦','IT':'🖥️'};
+const PRIORITY_ORDER={Urgent:0,High:1,Medium:2,Low:3};
+const pColors={Low:'#16a34a',Medium:'#d97706',High:'#dc2626',Urgent:'#7c3aed'};
+
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function badgeClass(st){return{Open:'badge-open','In Progress':'badge-progress',Resolved:'badge-resolved',Pending:'badge-pending'}[st]||'badge-pending';}
+function fmtShort(d){if(!d)return'';return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+
+function setFilter(btn,type){
+  btn.closest('.filter-bar').querySelectorAll(`.filter-chip[data-status]`).forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeStatus=btn.dataset.status;
+  renderTable();
+}
+
+function renderTable(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const sort=document.getElementById('sortSelect').value;
+  let list=allComplaints.filter(c=>{
+    const ms=!activeStatus||c.status===activeStatus;
+    const mq=!q||c.title.toLowerCase().includes(q)||(c.student_name||'').toLowerCase().includes(q)||(c.category||'').toLowerCase().includes(q)||(c.student_code||'').toLowerCase().includes(q);
+    return ms&&mq;
+  });
+  if(sort==='newest') list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  else if(sort==='oldest') list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  else if(sort==='priority') list.sort((a,b)=>(PRIORITY_ORDER[a.priority]||2)-(PRIORITY_ORDER[b.priority]||2));
+
+  document.getElementById('totalCount').textContent=list.length;
+
+  if(!list.length){
+    document.getElementById('tableBody').innerHTML=`<tr><td colspan="8" style="text-align:center;padding:48px;color:var(--ink-3);">No complaints found</td></tr>`;
+    return;
+  }
+  document.getElementById('tableBody').innerHTML=list.map(c=>`
+    <tr onclick="window.location='/staff-complaint-detail?id=${c.id}'">
+      <td style="font-weight:700;color:var(--ink-3);">#${c.id}</td>
+      <td class="td-title">${esc(c.title)}</td>
+      <td class="td-student">${esc(c.student_name||'—')}<small>${esc(c.student_code||'')}</small></td>
+      <td><span class="cat-chip">${CAT_ICONS[c.category]||'📋'} ${esc(c.category)}</span></td>
+      <td><span style="font-size:12px;font-weight:700;color:${pColors[c.priority]||'#d97706'};background:${pColors[c.priority]||'#d97706'}18;padding:3px 10px;border-radius:20px;">${c.priority}</span></td>
+      <td><span class="badge ${badgeClass(c.status)}">${c.status}</span></td>
+      <td>${c.assigned_staff_name?`<span style="font-size:13px;font-weight:600;">${esc(c.assigned_staff_name)}</span>`:'<span class="unassigned">Unassigned</span>'}</td>
+      <td style="font-size:13px;color:var(--ink-3);">${fmtShort(c.created_at)}</td>
+    </tr>`).join('');
+}
+
+async function doLogout(){await fetch('/auth/logout',{method:'POST',credentials:'include'});localStorage.removeItem('cb_user');window.location.href='/login';}
+
+async function init(){
+  let user=JSON.parse(localStorage.getItem('cb_user')||'null');
+  if(!user){const r=await fetch('/auth/session',{credentials:'include'});if(!r.ok){window.location.href='/login';return;}const d=await r.json();user={id:parseInt(d.id),fname:d.name?d.name.split(' ')[0]:'Staff',lname:'',role:d.role};localStorage.setItem('cb_user',JSON.stringify(user));}
+  if(user.role!=='staff'){window.location.href='/student-dashboard';return;}
+  document.getElementById('userAvatar').textContent=((user.fname||'S')[0]+(user.lname||'T')[0]).toUpperCase();
+  const hour=new Date().getHours();
+  const greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  document.getElementById('greetingText').textContent=`${greet}, ${user.fname} 👋`;
+
+  // Stats
+  const sRes=await fetch('/stats/staff',{credentials:'include'});
+  if(sRes.ok){
+    const s=await sRes.json();
+    document.getElementById('statTotal').textContent=s.total||0;
+    document.getElementById('statOpen').textContent=s.open||0;
+    document.getElementById('statProgress').textContent=s.in_progress||0;
+    document.getElementById('statResolved').textContent=s.resolved||0;
+    document.getElementById('greetingSub').textContent=`${s.open||0} open · ${s.in_progress||0} in progress · ${s.resolved||0} resolved`;
+  }
+
+  // All complaints
+  const cRes=await fetch('/complaints',{credentials:'include'});
+  if(!cRes.ok){document.getElementById('tableBody').innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:red;">Failed to load complaints.</td></tr>';return;}
+  allComplaints=await cRes.json()||[];
+  renderTable();
+}
+
+init();
+</script>
+</body>
+</html>

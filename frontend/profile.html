@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — My Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .profile-layout { display:grid; grid-template-columns:300px 1fr; gap:24px; align-items:start; }
+  .pic-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-xl); padding:28px; box-shadow:var(--shadow); text-align:center; position:sticky; top:80px; }
+  .avatar-large {
+    width:120px; height:120px; border-radius:50%;
+    background:var(--green); color:#fff;
+    font-size:38px; font-weight:800;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 16px; border:3px solid var(--green-m);
+    overflow:hidden; position:relative; cursor:pointer;
+    transition:transform 0.2s;
+  }
+  .avatar-large:hover { transform:scale(1.03); }
+  .avatar-large img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .avatar-overlay {
+    position:absolute; inset:0; background:rgba(0,0,0,0.5);
+    border-radius:50%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:3px;
+    opacity:0; transition:opacity 0.2s;
+  }
+  .avatar-large:hover .avatar-overlay { opacity:1; }
+  .avatar-overlay .cam { font-size:24px; }
+  .avatar-overlay span { color:#fff; font-size:11px; font-weight:700; }
+  #picInput { display:none; }
+  .upload-hint { font-size:12px; color:var(--ink-3); margin-bottom:16px; }
+  .pic-name  { font-size:19px; font-weight:800; margin-bottom:4px; color:var(--ink); }
+  .pic-role  { display:inline-block; background:var(--green-l); color:var(--green); border-radius:20px; padding:3px 14px; font-size:12px; font-weight:700; margin-bottom:6px; }
+  .pic-email { font-size:13px; color:var(--ink-3); margin-bottom:20px; word-break:break-all; }
+  .pic-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; border-top:1px solid var(--border); padding-top:16px; }
+  .pic-stat  { background:var(--bg-2); border:1px solid var(--border); border-radius:var(--r-lg); padding:12px 8px; }
+  .pic-stat-num { font-size:22px; font-weight:800; color:var(--ink); line-height:1; }
+  .pic-stat-lbl { font-size:11px; color:var(--ink-3); font-weight:600; margin-top:3px; }
+
+  .form-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-xl); padding:28px 32px; box-shadow:var(--shadow); margin-bottom:16px; }
+  .form-card h2 { font-size:17px; font-weight:800; margin-bottom:6px; }
+  .form-card .card-sub { font-size:13px; color:var(--ink-3); margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+
+  .save-bar { display:flex; align-items:center; gap:12px; margin-top:20px; }
+  .field-locked { opacity:0.55; cursor:not-allowed !important; }
+
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--ink); color:#fff; padding:13px 22px; border-radius:var(--r-lg); font-size:14px; font-weight:600; box-shadow:var(--shadow-lg); opacity:0; transform:translateY(10px); transition:all 0.25s; pointer-events:none; z-index:999; max-width:320px; }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.ok  { background:#166534; }
+  .toast.err { background:#991b1b; }
+
+  .info-banner { background:var(--green-l); border:1px solid var(--green-m); border-radius:var(--r-lg); padding:12px 16px; font-size:13px; color:var(--green); font-weight:500; display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+
+  @media(max-width:960px){
+    .profile-layout { grid-template-columns:1fr; }
+    .pic-card { position:static; }
+    .form-row { grid-template-columns:1fr; }
+    .form-row-3 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav" id="topNav"></nav>
+  <div class="topbar-right">
+    <div class="avatar" id="headerAvatar">??</div>
+  </div>
+</header>
+
+<nav class="sidebar" id="sideNav"></nav>
+
+<div class="page-body with-sidebar">
+  <div class="page-content">
+
+    <div class="page-heading">
+      <div>
+        <h1>My Profile</h1>
+        <p>Update your personal information and profile picture</p>
+      </div>
+    </div>
+
+    <div class="profile-layout">
+
+      <!-- LEFT CARD: avatar + stats -->
+      <div>
+        <div class="pic-card">
+          <div class="avatar-large" id="avatarEl" onclick="document.getElementById('picInput').click()" title="Click to change photo">
+            <span id="avatarInitials">??</span>
+            <div class="avatar-overlay">
+              <span class="cam">📷</span>
+              <span>Change photo</span>
+            </div>
+          </div>
+          <input type="file" id="picInput" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp" onchange="handlePicUpload(event)">
+
+          <div class="upload-hint">Click your photo to change it</div>
+          <div class="pic-name"  id="picName">Loading...</div>
+          <div class="pic-role"  id="picRole">—</div>
+          <div class="pic-email" id="picEmail">—</div>
+
+          <div class="pic-stats" id="picStats">
+            <div class="pic-stat"><div class="pic-stat-num">—</div><div class="pic-stat-lbl">Total</div></div>
+            <div class="pic-stat"><div class="pic-stat-num">—</div><div class="pic-stat-lbl">Resolved</div></div>
+            <div class="pic-stat"><div class="pic-stat-num">—</div><div class="pic-stat-lbl">Open</div></div>
+            <div class="pic-stat"><div class="pic-stat-num">—</div><div class="pic-stat-lbl">In Progress</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: forms -->
+      <div>
+
+        <!-- Personal info -->
+        <div class="form-card">
+          <h2>Personal Information</h2>
+          <p class="card-sub">Update your name, contact details and bio</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name *</label>
+              <input type="text" class="form-input" id="fname" placeholder="First name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-input" id="lname" placeholder="Last name">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input type="email" class="form-input field-locked" id="email" placeholder="—" disabled>
+            <span style="font-size:12px;color:var(--ink-3);margin-top:3px;display:block;">Email address cannot be changed</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone number</label>
+            <input type="tel" class="form-input" id="phone" placeholder="+975 17 123 456">
+          </div>
+
+          <!-- Student-only field -->
+          <div class="form-group" id="studentIdGroup">
+            <label class="form-label">Student ID</label>
+            <input type="text" class="form-input" id="student_id" placeholder="e.g. 02230001">
+          </div>
+
+          <!-- Staff-only field -->
+          <div class="form-group" id="deptGroup" style="display:none;">
+            <label class="form-label">Department</label>
+            <input type="text" class="form-input" id="department" placeholder="e.g. IT Support, Facilities...">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Bio</label>
+            <textarea class="form-input" id="bio" rows="3" placeholder="A short description about yourself..."></textarea>
+          </div>
+
+          <div class="save-bar">
+            <button class="btn btn-primary" id="saveInfoBtn" onclick="saveProfile()">Save changes</button>
+            <button class="btn btn-secondary" onclick="loadProfile()">Discard</button>
+          </div>
+        </div>
+
+        <!-- Change password -->
+        <div class="form-card">
+          <h2>Change Password</h2>
+          <p class="card-sub">Leave blank if you don't want to change your password</p>
+
+          <div class="info-banner">
+            ℹ️ Enter your current password to verify your identity before setting a new one
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label class="form-label">Current password</label>
+              <input type="password" class="form-input" id="curPw" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">New password</label>
+              <input type="password" class="form-input" id="newPw" placeholder="Min 6 characters">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm new password</label>
+              <input type="password" class="form-input" id="confirmPw" placeholder="Repeat new password">
+            </div>
+          </div>
+
+          <div class="save-bar">
+            <button class="btn btn-primary" id="savePwBtn" onclick="changePassword()">Update password</button>
+          </div>
+        </div>
+
+      </div><!-- end right -->
+    </div><!-- end profile-layout -->
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentUser = null;
+
+/* ── Toast ───────────────────────────────────────────────── */
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast'; }, 3500);
+}
+
+/* ── Initials helper ─────────────────────────────────────── */
+function initials(fname, lname) {
+  return (((fname||'?')[0]) + ((lname||'?')[0])).toUpperCase();
+}
+
+/* ── Render avatar (image or initials) ───────────────────── */
+function renderAvatar(user) {
+  const el      = document.getElementById('avatarEl');
+  const initEl  = document.getElementById('avatarInitials');
+  const overlay = el.querySelector('.avatar-overlay');
+
+  // Remove existing img if any
+  const oldImg = el.querySelector('img');
+  if (oldImg) oldImg.remove();
+
+  if (user.profile_pic) {
+    initEl.style.display = 'none';
+    const img = document.createElement('img');
+    img.src = user.profile_pic;
+    img.alt = 'Profile picture';
+    el.insertBefore(img, overlay);
+  } else {
+    initEl.style.display = 'flex';
+    initEl.textContent = initials(user.fname, user.lname);
+  }
+
+  // Also update topbar avatar
+  document.getElementById('headerAvatar').textContent = initials(user.fname, user.lname);
+}
+
+/* ── Build nav based on role ─────────────────────────────── */
+function buildNav(role) {
+  if (role === 'student') {
+    document.getElementById('topNav').innerHTML = `
+      <a href="/student-dashboard">Dashboard</a>
+      <a href="/my-complaints">My Complaints</a>
+      <a href="/submit-complaint">Submit</a>
+      <a href="/profile" class="active">Profile</a>`;
+    document.getElementById('sideNav').innerHTML = `
+      <a href="/student-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+      <a href="/my-complaints"><span class="sidebar-icon">☰</span> My Complaints</a>
+      <a href="/submit-complaint"><span class="sidebar-icon">＋</span> Submit Complaint</a>
+      <div class="sidebar-divider"></div>
+      <a href="/profile" class="active"><span class="sidebar-icon">◯</span> My Profile</a>
+      <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>`;
+  } else {
+    document.getElementById('topNav').innerHTML = `
+      <a href="/staff-dashboard">Dashboard</a>
+      <a href="/profile" class="active">Profile</a>`;
+    document.getElementById('sideNav').innerHTML = `
+      <a href="/staff-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+      <div class="sidebar-divider"></div>
+      <a href="/profile" class="active"><span class="sidebar-icon">◯</span> My Profile</a>
+      <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>`;
+  }
+}
+
+/* ── Handle profile picture upload ───────────────────────── */
+function handlePicUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('Image must be under 2MB', 'err');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result;
+    try {
+      const res  = await fetch(`/users/${currentUser.id}/pic`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ image: base64 })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        currentUser.profile_pic = base64;
+        localStorage.setItem('cb_user', JSON.stringify(currentUser));
+        renderAvatar(currentUser);
+        showToast('Profile picture updated!', 'ok');
+      } else {
+        showToast(data.error || 'Upload failed', 'err');
+      }
+    } catch {
+      showToast('Network error — please try again', 'err');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Load profile data from server ──────────────────────── */
+async function loadProfile() {
+  const res = await fetch(`/users/${currentUser.id}`, { credentials: 'include' });
+  if (!res.ok) { showToast('Failed to load profile', 'err'); return; }
+  const p = await res.json();
+
+  // Merge into currentUser
+  currentUser = { ...currentUser, ...p };
+  localStorage.setItem('cb_user', JSON.stringify(currentUser));
+
+  // Left card
+  document.getElementById('picName').textContent  = (p.fname || '') + ' ' + (p.lname || '');
+  document.getElementById('picRole').textContent  = p.role === 'staff' ? '🔧 Service Staff' : '🎓 Student';
+  document.getElementById('picEmail').textContent = p.email || '';
+  renderAvatar(p);
+
+  // Form fields
+  document.getElementById('fname').value      = p.fname      || '';
+  document.getElementById('lname').value      = p.lname      || '';
+  document.getElementById('email').value      = p.email      || '';
+  document.getElementById('phone').value      = p.phone      || '';
+  document.getElementById('bio').value        = p.bio        || '';
+  document.getElementById('student_id').value = p.student_id || '';
+  document.getElementById('department').value = p.department || '';
+
+  // Show/hide role-specific fields
+  if (p.role === 'student') {
+    document.getElementById('studentIdGroup').style.display = '';
+    document.getElementById('deptGroup').style.display      = 'none';
+  } else {
+    document.getElementById('studentIdGroup').style.display = 'none';
+    document.getElementById('deptGroup').style.display      = '';
+  }
+
+  // Stats
+  await loadStats(p.role);
+}
+
+/* ── Load complaint stats ────────────────────────────────── */
+async function loadStats(role) {
+  let s = { total: 0, open: 0, in_progress: 0, resolved: 0 };
+  if (role === 'student') {
+    const r = await fetch(`/stats/student?student_id=${currentUser.id}`, { credentials: 'include' });
+    if (r.ok) s = await r.json();
+  } else {
+    const r = await fetch('/stats/staff', { credentials: 'include' });
+    if (r.ok) s = await r.json();
+  }
+  document.getElementById('picStats').innerHTML = `
+    <div class="pic-stat"><div class="pic-stat-num">${s.total||0}</div><div class="pic-stat-lbl">Total</div></div>
+    <div class="pic-stat"><div class="pic-stat-num" style="color:var(--teal);">${s.resolved||0}</div><div class="pic-stat-lbl">Resolved</div></div>
+    <div class="pic-stat"><div class="pic-stat-num" style="color:var(--amber);">${s.open||0}</div><div class="pic-stat-lbl">Open</div></div>
+    <div class="pic-stat"><div class="pic-stat-num" style="color:var(--blue);">${s.in_progress||0}</div><div class="pic-stat-lbl">In Progress</div></div>`;
+}
+
+/* ── Save profile info ───────────────────────────────────── */
+async function saveProfile() {
+  const fname = document.getElementById('fname').value.trim();
+  if (!fname) { showToast('First name is required', 'err'); return; }
+
+  const btn = document.getElementById('saveInfoBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+
+  const payload = {
+    fname,
+    lname:      document.getElementById('lname').value.trim(),
+    phone:      document.getElementById('phone').value.trim(),
+    bio:        document.getElementById('bio').value.trim(),
+    student_id: document.getElementById('student_id').value.trim(),
+    department: document.getElementById('department').value.trim(),
+  };
+
+  try {
+    const res  = await fetch(`/users/${currentUser.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      currentUser.fname = fname;
+      currentUser.lname = payload.lname;
+      localStorage.setItem('cb_user', JSON.stringify(currentUser));
+      document.getElementById('picName').textContent = fname + ' ' + payload.lname;
+      renderAvatar(currentUser);
+      showToast('Profile updated successfully!', 'ok');
+    } else {
+      showToast(data.error || 'Update failed', 'err');
+    }
+  } catch {
+    showToast('Network error — please try again', 'err');
+  } finally {
+    btn.textContent = 'Save changes'; btn.disabled = false;
+  }
+}
+
+/* ── Change password ─────────────────────────────────────── */
+async function changePassword() {
+  const cur     = document.getElementById('curPw').value;
+  const newPw   = document.getElementById('newPw').value;
+  const confirm = document.getElementById('confirmPw').value;
+
+  if (!cur || !newPw || !confirm) {
+    showToast('All three password fields are required', 'err'); return;
+  }
+  if (newPw.length < 6) {
+    showToast('New password must be at least 6 characters', 'err'); return;
+  }
+  if (newPw !== confirm) {
+    showToast('New passwords do not match', 'err'); return;
+  }
+
+  const btn = document.getElementById('savePwBtn');
+  btn.textContent = 'Updating...'; btn.disabled = true;
+
+  // Verify current password by attempting login
+  try {
+    const loginRes  = await fetch('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email: currentUser.email, password: cur })
+    });
+    if (!loginRes.ok) {
+      showToast('Current password is incorrect', 'err');
+      btn.textContent = 'Update password'; btn.disabled = false;
+      return;
+    }
+
+    // Current password confirmed — now update via profile endpoint
+    const res  = await fetch(`/users/${currentUser.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        fname:    currentUser.fname,
+        lname:    currentUser.lname || '',
+        phone:    document.getElementById('phone').value.trim(),
+        bio:      document.getElementById('bio').value.trim(),
+        student_id: document.getElementById('student_id').value.trim(),
+        department: document.getElementById('department').value.trim(),
+        password: newPw
+      })
+    });
+    if (res.ok) {
+      document.getElementById('curPw').value     = '';
+      document.getElementById('newPw').value     = '';
+      document.getElementById('confirmPw').value = '';
+      showToast('Password updated successfully!', 'ok');
+    } else {
+      const d = await res.json();
+      showToast(d.error || 'Password update failed', 'err');
+    }
+  } catch {
+    showToast('Network error — please try again', 'err');
+  } finally {
+    btn.textContent = 'Update password'; btn.disabled = false;
+  }
+}
+
+/* ── Logout ──────────────────────────────────────────────── */
+async function doLogout() {
+  await fetch('/auth/logout', { method: 'POST', credentials: 'include' });
+  localStorage.removeItem('cb_user');
+  window.location.href = '/login';
+}
+
+/* ── Init ────────────────────────────────────────────────── */
+async function init() {
+  // Get session
+  let user = JSON.parse(localStorage.getItem('cb_user') || 'null');
+  if (!user) {
+    const r = await fetch('/auth/session', { credentials: 'include' });
+    if (!r.ok) { window.location.href = '/login'; return; }
+    const d = await r.json();
+    user = {
+      id:    parseInt(d.id),
+      fname: d.name ? d.name.split(' ')[0] : 'User',
+      lname: d.name ? d.name.split(' ').slice(1).join(' ') : '',
+      role:  d.role,
+      email: d.email || ''
+    };
+    localStorage.setItem('cb_user', JSON.stringify(user));
+  }
+  currentUser = user;
+
+  buildNav(user.role);
+  await loadProfile();
+}
+
+init();
+</script>
+</body>
+</html>

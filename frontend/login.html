@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  body { background: var(--bg-2); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .auth-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; width: 100%; }
+  .auth-left { background: var(--green); display: flex; flex-direction: column; justify-content: center; padding: 60px 56px; position: relative; overflow: hidden; }
+  .auth-left::before { content: ''; position: absolute; width: 400px; height: 400px; border-radius: 50%; background: rgba(255,255,255,0.05); bottom: -100px; right: -100px; }
+  .auth-left::after  { content: ''; position: absolute; width: 250px; height: 250px; border-radius: 50%; background: rgba(255,255,255,0.04); top: -50px; left: -50px; }
+  .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 56px; }
+  .auth-brand-mark { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .auth-brand-mark img { width: 42px; height: 42px; object-fit: contain; filter: brightness(0) invert(1); }
+  .auth-brand-name { font-size: 18px; font-weight: 700; color: #fff; }
+  .auth-left h2 { font-size: 34px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 16px; }
+  .auth-left p  { font-size: 16px; color: rgba(255,255,255,0.75); line-height: 1.6; margin-bottom: 40px; }
+  .auth-features { display: flex; flex-direction: column; gap: 14px; }
+  .auth-feature { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.9); font-size: 15px; }
+  .auth-feature-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .auth-right { background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 60px 56px; }
+  .auth-form { width: 100%; max-width: 380px; }
+  .auth-form h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .auth-form .subtitle { font-size: 15px; color: var(--ink-3); margin-bottom: 32px; }
+  .forgot-link { font-size: 13px; color: var(--green); font-weight: 600; text-decoration: none; float: right; }
+  .forgot-link:hover { text-decoration: underline; }
+  .role-toggle { display: flex; gap: 0; border: 1.5px solid var(--border-2); border-radius: var(--r-md); overflow: hidden; margin-bottom: 24px; }
+  .role-toggle-btn { flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink-2); background: var(--bg); border: none; font-family: inherit; transition: all 0.15s; }
+  .role-toggle-btn.active { background: var(--green); color: #fff; }
+  .register-cta { text-align: center; margin-top: 24px; font-size: 14px; color: var(--ink-3); }
+  .register-cta a { color: var(--green); font-weight: 600; text-decoration: none; }
+  .register-cta a:hover { text-decoration: underline; }
+  .error-msg { background: #fde8e8; color: #c0392b; padding: 10px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; margin-bottom: 16px; display: none; }
+  @media (max-width: 768px) { .auth-layout { grid-template-columns: 1fr; } .auth-left { display: none; } .auth-right { padding: 40px 24px; min-height: 100vh; } }
+</style>
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-left">
+    <div class="auth-brand"><div class="auth-brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div><div class="auth-brand-name">Complaint Box</div></div>
+    <h2>Resolve campus issues faster than ever</h2>
+    <p>A transparent, digital complaint management system built for students and staff at Gyalpozning CIT.</p>
+    <div class="auth-features">
+      <div class="auth-feature"><div class="auth-feature-icon">📋</div> Submit complaints in seconds</div>
+      <div class="auth-feature"><div class="auth-feature-icon">📡</div> Real-time status tracking</div>
+      <div class="auth-feature"><div class="auth-feature-icon">✅</div> Full resolution history</div>
+      <div class="auth-feature"><div class="auth-feature-icon">🔒</div> Secure role-based access</div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form">
+      <h1>Welcome back</h1>
+      <p class="subtitle">Sign in to your account to continue</p>
+
+      <div class="role-toggle">
+        <button class="role-toggle-btn active" id="btn-student" onclick="setRole('student')">🎓 Student</button>
+        <button class="role-toggle-btn" id="btn-staff" onclick="setRole('staff')">🔧 Service Staff</button>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input type="email" class="form-input" id="email" placeholder="student@cit.bt">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          Password
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </label>
+        <input type="password" class="form-input" id="password" placeholder="Enter your password">
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-full" id="signInBtn" onclick="doLogin()">Sign in →</button>
+
+      <div class="divider-text">or</div>
+      <div class="register-cta">Don't have an account? <a href="/register">Create one here</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentRole = 'student';
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('btn-student').classList.toggle('active', role === 'student');
+    document.getElementById('btn-staff').classList.toggle('active', role === 'staff');
+  }
+
+  // Read URL param
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') === 'staff') setRole('staff');
+
+  async function doLogin() {
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errEl    = document.getElementById('errorMsg');
+    errEl.style.display = 'none';
+
+    if (!email || !password) {
+      errEl.textContent = 'Email and password are required';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('signInBtn');
+    btn.textContent = 'Signing in...';
+    btn.disabled = true;
+
+    try {
+      const res  = await fetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        // Store user info in localStorage for quick access in pages
+        localStorage.setItem('cb_user', JSON.stringify(data));
+        if (data.role === 'staff') {
+          window.location.href = '/staff-dashboard';
+        } else {
+          window.location.href = '/student-dashboard';
+        }
+      } else {
+        errEl.textContent = data.error || 'Login failed';
+        errEl.style.display = 'block';
+      }
+    } catch {
+      errEl.textContent = 'Network error — please try again';
+      errEl.style.display = 'block';
+    } finally {
+      btn.textContent = 'Sign in →';
+      btn.disabled = false;
+    }
+  }
+
+  // Allow Enter key
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

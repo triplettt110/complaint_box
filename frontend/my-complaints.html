@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — My Complaints</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; align-items:center; }
+  .filter-bar .search-wrap { position:relative; flex:1; min-width:200px; }
+  .filter-bar .search-wrap input { width:100%; padding-left:36px; }
+  .search-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--ink-3); font-size:14px; pointer-events:none; }
+  .filter-chip { border:1.5px solid var(--border-2); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:600; cursor:pointer; background:var(--bg); color:var(--ink-2); transition:all 0.15s; white-space:nowrap; }
+  .filter-chip.active { background:var(--green); border-color:var(--green); color:#fff; }
+  .complaint-card { background:var(--bg); border:1px solid var(--border); border-radius:var(--r-lg); padding:20px; box-shadow:var(--shadow); transition:all 0.15s; cursor:pointer; margin-bottom:12px; display:flex; gap:16px; align-items:flex-start; }
+  .complaint-card:hover { border-color:var(--green-m); transform:translateX(3px); box-shadow:var(--shadow-lg); }
+  .cc-icon { width:44px; height:44px; border-radius:var(--r-md); background:var(--bg-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .cc-body { flex:1; min-width:0; }
+  .cc-header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .cc-title { font-size:15px; font-weight:700; margin-right:auto; }
+  .cc-meta  { font-size:13px; color:var(--ink-3); margin-bottom:8px; display:flex; gap:12px; flex-wrap:wrap; }
+  .cc-meta span { display:flex; align-items:center; gap:4px; }
+  .cc-desc { font-size:13px; color:var(--ink-2); line-height:1.5; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .cc-footer { margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .progress-wrap-inline { display:flex; align-items:center; gap:8px; flex:1; min-width:160px; }
+  .progress-inline { flex:1; height:6px; background:var(--bg-3); border-radius:4px; overflow:hidden; }
+  .progress-inline-fill { height:100%; background:var(--green); border-radius:4px; transition:width 0.4s; }
+  .progress-pct { font-size:12px; font-weight:700; color:var(--green); white-space:nowrap; }
+  .empty-state { text-align:center; padding:60px 24px; color:var(--ink-3); }
+  .empty-icon  { font-size:56px; margin-bottom:16px; }
+  .empty-state h3 { font-size:20px; font-weight:700; color:var(--ink); margin-bottom:8px; }
+  .sort-select { border:1.5px solid var(--border-2); border-radius:var(--r-md); padding:8px 12px; font-family:inherit; font-size:13px; color:var(--ink-2); background:var(--bg); outline:none; cursor:pointer; }
+  .count-badge { background:var(--bg-3); border-radius:20px; padding:2px 10px; font-size:12px; font-weight:700; color:var(--ink-2); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/student-dashboard">Dashboard</a>
+    <a href="/my-complaints" class="active">My Complaints</a>
+    <a href="/submit-complaint">Submit</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="avatar" id="userAvatar">TT</div>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <a href="/student-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <a href="/my-complaints" class="active"><span class="sidebar-icon">☰</span> My Complaints</a>
+  <a href="/submit-complaint"><span class="sidebar-icon">＋</span> Submit Complaint</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+
+<div class="page-body with-sidebar">
+  <div class="page-content">
+
+    <div class="page-heading">
+      <div>
+        <h1>My Complaints <span class="count-badge" id="totalCount">0</span></h1>
+        <p>Track and manage all complaints you have submitted</p>
+      </div>
+      <a href="/submit-complaint" class="btn btn-primary">+ New Complaint</a>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="form-input" id="searchInput" placeholder="Search complaints..." oninput="renderList()">
+      </div>
+      <button class="filter-chip active" data-status="" onclick="setFilter(this)">All</button>
+      <button class="filter-chip" data-status="Open" onclick="setFilter(this)">Open</button>
+      <button class="filter-chip" data-status="In Progress" onclick="setFilter(this)">In Progress</button>
+      <button class="filter-chip" data-status="Resolved" onclick="setFilter(this)">Resolved</button>
+      <button class="filter-chip" data-status="Pending" onclick="setFilter(this)">Pending</button>
+      <select class="sort-select" id="sortSelect" onchange="renderList()">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="priority">By priority</option>
+      </select>
+    </div>
+
+    <div id="complaintsList"></div>
+
+  </div>
+</div>
+
+<script>
+let allComplaints = [];
+let activeFilter  = '';
+
+const CAT_ICONS = {'IT / Technology':'🖥️','Maintenance':'🔧','Facilities':'🏗️','Canteen':'🍽️','Security':'🛡️','Other':'📦','IT':'🖥️'};
+const PRIORITY_ORDER = {Urgent:0,High:1,Medium:2,Low:3};
+
+function esc(s){ if(!s)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function badgeClass(st){ return{Open:'badge-open','In Progress':'badge-progress',Resolved:'badge-resolved',Pending:'badge-pending'}[st]||'badge-pending'; }
+function formatDate(d){ if(!d)return''; return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function getIcon(c){ return CAT_ICONS[c]||'📋'; }
+
+function setFilter(btn) {
+  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFilter = btn.dataset.status;
+  renderList();
+}
+
+function renderList() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let list   = allComplaints.filter(c => {
+    const matchFilter = !activeFilter || c.status===activeFilter;
+    const matchSearch = !q || c.title.toLowerCase().includes(q) || (c.description||'').toLowerCase().includes(q) || (c.category||'').toLowerCase().includes(q);
+    return matchFilter && matchSearch;
+  });
+
+  if (sort==='newest') list.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  else if (sort==='oldest') list.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  else if (sort==='priority') list.sort((a,b)=>(PRIORITY_ORDER[a.priority]||2)-(PRIORITY_ORDER[b.priority]||2));
+
+  document.getElementById('totalCount').textContent = list.length;
+
+  if (!list.length) {
+    document.getElementById('complaintsList').innerHTML=`
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>${activeFilter||q ? 'No complaints found' : 'No complaints yet'}</h3>
+        <p>${activeFilter||q ? 'Try a different filter or search term.' : "You haven't submitted any complaints yet."}</p>
+        ${!activeFilter&&!q?'<a href="/submit-complaint" class="btn btn-primary" style="margin-top:16px;">Submit your first complaint</a>':''}
+      </div>`;
+    return;
+  }
+
+  document.getElementById('complaintsList').innerHTML = list.map(c=>{
+    const hasProg = c.progress>0;
+    const priorityColors = {Low:'#16a34a',Medium:'#d97706',High:'#dc2626',Urgent:'#7c3aed'};
+    const pColor = priorityColors[c.priority]||'#d97706';
+    return `
+    <div class="complaint-card" onclick="window.location='/complaint-detail?id=${c.id}'">
+      <div class="cc-icon">${getIcon(c.category)}</div>
+      <div class="cc-body">
+        <div class="cc-header">
+          <span class="cc-title">${esc(c.title)}</span>
+          <span class="badge ${badgeClass(c.status)}">${c.status}</span>
+          <span style="font-size:11px;font-weight:700;color:${pColor};background:${pColor}18;padding:2px 8px;border-radius:20px;">${c.priority}</span>
+        </div>
+        <div class="cc-meta">
+          <span>📁 ${esc(c.category)}</span>
+          ${c.location?`<span>📍 ${esc(c.location)}</span>`:''}
+          <span>🗓 ${formatDate(c.created_at)}</span>
+          ${c.assigned_staff_name?`<span>👤 ${esc(c.assigned_staff_name)}</span>`:'<span style="color:var(--ink-3);">Unassigned</span>'}
+        </div>
+        <div class="cc-desc">${esc(c.description)}</div>
+        ${hasProg?`
+        <div class="cc-footer">
+          <div class="progress-wrap-inline">
+            <div class="progress-inline"><div class="progress-inline-fill" style="width:${c.progress}%;"></div></div>
+            <span class="progress-pct">${c.progress}%</span>
+          </div>
+          <span style="font-size:12px;color:var(--ink-3);">Resolution progress</span>
+        </div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function doLogout(){
+  await fetch('/auth/logout',{method:'POST',credentials:'include'});
+  localStorage.removeItem('cb_user');
+  window.location.href='/login';
+}
+
+async function init(){
+  let user = JSON.parse(localStorage.getItem('cb_user')||'null');
+  if(!user){
+    const res=await fetch('/auth/session',{credentials:'include'});
+    if(!res.ok){window.location.href='/login';return;}
+    const d=await res.json();
+    user={id:parseInt(d.id),fname:d.name?d.name.split(' ')[0]:'User',lname:'',role:d.role};
+    localStorage.setItem('cb_user',JSON.stringify(user));
+  }
+  if(user.role==='staff'){window.location.href='/staff-dashboard';return;}
+  document.getElementById('userAvatar').textContent=((user.fname||'S')[0]+(user.lname||'T')[0]).toUpperCase();
+
+  const res=await fetch(`/complaints/mine?student_id=${user.id}`,{credentials:'include'});
+  if(!res.ok){ document.getElementById('complaintsList').innerHTML='<p style="color:var(--ink-3);padding:24px;">Failed to load complaints.</p>'; return; }
+  allComplaints=await res.json()||[];
+  renderList();
+}
+
+init();
+</script>
+</body>
+</html>

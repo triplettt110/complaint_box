@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Complaint Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .detail-layout{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start;}
+  .detail-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .detail-card h2{font-size:22px;font-weight:800;margin-bottom:12px;line-height:1.3;}
+  .detail-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+  .detail-section{margin-bottom:24px;}
+  .detail-section h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:10px;}
+  .detail-section p{font-size:15px;color:var(--ink);line-height:1.7;}
+  .detail-meta-row{display:flex;gap:0;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:14px;}
+  .detail-meta-row:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
+  .meta-key{width:140px;flex-shrink:0;font-size:13px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.05em;padding-top:1px;}
+  .meta-val{font-size:14px;font-weight:500;color:var(--ink);}
+  .sidebar-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .sidebar-card h3{font-size:14px;font-weight:700;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+  .info-row{display:flex;flex-direction:column;gap:10px;}
+  .info-item .label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:2px;}
+  .info-item .val{font-size:14px;font-weight:600;color:var(--ink);}
+  .tl-item{display:flex;gap:14px;align-items:flex-start;padding-bottom:18px;position:relative;}
+  .tl-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:32px;width:2px;bottom:0;background:var(--border);}
+  .tl-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1;}
+  .tl-dot.active{border-color:var(--green);background:var(--green-l);}
+  .tl-body h4{font-size:13px;font-weight:700;margin-bottom:2px;}
+  .tl-body p{font-size:12px;color:var(--ink-3);}
+  .resolution-box{background:var(--green-l);border:1px solid var(--green-m);border-radius:var(--r-lg);padding:16px 18px;}
+  .resolution-box h4{font-size:13px;font-weight:700;color:var(--green);margin-bottom:6px;}
+  .resolution-box p{font-size:14px;color:var(--ink);line-height:1.6;}
+  .attachment-wrap{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;display:inline-block;max-width:100%;cursor:pointer;transition:opacity 0.15s;}
+  .attachment-wrap:hover{opacity:0.9;}
+  .attachment-wrap img{max-width:100%;max-height:340px;object-fit:contain;display:block;}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:14px;font-weight:600;text-decoration:none;margin-bottom:20px;transition:color 0.15s;}
+  .back-btn:hover{color:var(--green);}
+  .priority-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+  @media(max-width:900px){.detail-layout{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/student-dashboard">Dashboard</a>
+    <a href="/my-complaints">My Complaints</a>
+    <a href="/submit-complaint">Submit</a>
+    <a href="/profile">Profile</a>
+  </nav>
+  <div class="topbar-right"><div class="avatar" id="userAvatar">TT</div></div>
+</header>
+<nav class="sidebar">
+  <a href="/student-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <a href="/my-complaints" class="active"><span class="sidebar-icon">☰</span> My Complaints</a>
+  <a href="/submit-complaint"><span class="sidebar-icon">＋</span> Submit Complaint</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+<div class="page-body with-sidebar">
+  <div class="page-content">
+    <a href="/my-complaints" class="back-btn">← Back to My Complaints</a>
+    <div id="loadingState" style="text-align:center;padding:60px;color:var(--ink-3);">Loading complaint details...</div>
+    <div id="detailLayout" class="detail-layout" style="display:none;">
+      <!-- LEFT -->
+      <div>
+        <div class="detail-card">
+          <div class="detail-badges" id="detailBadges"></div>
+          <h2 id="detailTitle">—</h2>
+          <div class="detail-section">
+            <h3>Description</h3>
+            <p id="detailDesc">—</p>
+          </div>
+          <!-- Attachment -->
+          <div id="attachmentWrap" style="display:none;" class="detail-section">
+            <h3>📎 Attachment</h3>
+            <div class="attachment-wrap" onclick="window.open(document.getElementById('attachmentImg').src,'_blank')">
+              <img id="attachmentImg" src="" alt="Complaint attachment">
+            </div>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:6px;">Click image to view full size</p>
+          </div>
+          <div id="detailMeta"></div>
+          <div id="resolutionWrap" style="display:none;" class="resolution-box">
+            <h4>✅ Resolution Note</h4>
+            <p id="resolutionNote">—</p>
+          </div>
+        </div>
+        <div class="detail-card" id="progressCard" style="display:none;">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;">Resolution Progress</h3>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="progress" style="flex:1;"><div class="progress-fill" id="progressFill" style="width:0%;"></div></div>
+            <span style="font-size:18px;font-weight:800;color:var(--green);" id="progressPct">0%</span>
+          </div>
+          <p style="font-size:13px;color:var(--ink-3);margin-top:10px;" id="progressNote"></p>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div>
+        <div class="sidebar-card">
+          <h3>Complaint Info</h3>
+          <div class="info-row" id="sidebarInfo"></div>
+        </div>
+        <div class="sidebar-card">
+          <h3>Status Timeline</h3>
+          <div id="timeline"></div>
+        </div>
+        <div class="sidebar-card" id="staffCard" style="display:none;">
+          <h3>Assigned Staff</h3>
+          <div class="info-row" id="staffInfo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const CAT_ICONS={'IT / Technology':'🖥️','Maintenance':'🔧','Facilities':'🏗️','Canteen':'🍽️','Security':'🛡️','Other':'📦','IT':'🖥️'};
+function esc(s){if(!s)return'—';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function badgeClass(st){return{Open:'badge-open','In Progress':'badge-progress',Resolved:'badge-resolved',Pending:'badge-pending'}[st]||'badge-pending';}
+function fmt(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function fmtShort(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+async function doLogout(){await fetch('/auth/logout',{method:'POST',credentials:'include'});localStorage.removeItem('cb_user');window.location.href='/login';}
+function buildTimeline(c){
+  const steps=[
+    {icon:'📝',label:'Submitted',desc:fmtShort(c.created_at),done:true},
+    {icon:'🔍',label:'Under Review',desc:'Being reviewed by staff',done:c.status!=='Open'},
+    {icon:'🔧',label:'In Progress',desc:c.assigned_staff_name?'Assigned to '+c.assigned_staff_name:'Awaiting assignment',done:c.status==='In Progress'||c.status==='Resolved'},
+    {icon:'✅',label:'Resolved',desc:c.status==='Resolved'?fmtShort(c.updated_at):'Pending resolution',done:c.status==='Resolved'},
+  ];
+  return steps.map(s=>`
+    <div class="tl-item">
+      <div class="tl-dot ${s.done?'active':''}">${s.done?s.icon:'○'}</div>
+      <div class="tl-body">
+        <h4 style="color:${s.done?'var(--ink)':'var(--ink-3)'};">${s.label}</h4>
+        <p>${s.desc}</p>
+      </div>
+    </div>`).join('');
+}
+async function init(){
+  let user=JSON.parse(localStorage.getItem('cb_user')||'null');
+  if(!user){const r=await fetch('/auth/session',{credentials:'include'});if(!r.ok){window.location.href='/login';return;}const d=await r.json();user={id:parseInt(d.id),fname:d.name?d.name.split(' ')[0]:'User',lname:'',role:d.role};localStorage.setItem('cb_user',JSON.stringify(user));}
+  document.getElementById('userAvatar').textContent=((user.fname||'S')[0]+(user.lname||'T')[0]).toUpperCase();
+  const params=new URLSearchParams(window.location.search);
+  const id=params.get('id');
+  if(!id){window.location.href='/my-complaints';return;}
+  const res=await fetch(`/complaints/${id}`,{credentials:'include'});
+  document.getElementById('loadingState').style.display='none';
+  if(!res.ok){
+    document.getElementById('detailLayout').innerHTML='<div class="detail-card"><h2>Complaint not found</h2><p>This complaint does not exist or you do not have access.</p><a href="/my-complaints" class="btn btn-primary" style="margin-top:16px;">← Back</a></div>';
+    document.getElementById('detailLayout').style.display='block';return;
+  }
+  const c=await res.json();
+  const pColors={Low:'#16a34a',Medium:'#d97706',High:'#dc2626',Urgent:'#7c3aed'};
+  const pColor=pColors[c.priority]||'#d97706';
+  document.getElementById('detailBadges').innerHTML=`
+    <span class="badge ${badgeClass(c.status)}">${c.status}</span>
+    <span class="priority-pill" style="color:${pColor};background:${pColor}18;">${c.priority} Priority</span>
+    <span style="font-size:13px;color:var(--ink-3);">#${c.id}</span>`;
+  document.getElementById('detailTitle').textContent=c.title||'—';
+  document.getElementById('detailDesc').textContent=c.description||'—';
+  // Attachment
+  if(c.attachment){
+    document.getElementById('attachmentWrap').style.display='block';
+    document.getElementById('attachmentImg').src=c.attachment;
+  }
+  document.getElementById('detailMeta').innerHTML=`
+    <div class="detail-meta-row"><span class="meta-key">Category</span><span class="meta-val">${CAT_ICONS[c.category]||'📋'} ${esc(c.category)}</span></div>
+    ${c.location?`<div class="detail-meta-row"><span class="meta-key">Location</span><span class="meta-val">📍 ${esc(c.location)}</span></div>`:''}
+    <div class="detail-meta-row"><span class="meta-key">Submitted</span><span class="meta-val">${fmt(c.created_at)}</span></div>
+    <div class="detail-meta-row"><span class="meta-key">Last Updated</span><span class="meta-val">${fmt(c.updated_at)}</span></div>`;
+  if(c.resolution_note){document.getElementById('resolutionWrap').style.display='block';document.getElementById('resolutionNote').textContent=c.resolution_note;}
+  if(c.progress>0){
+    document.getElementById('progressCard').style.display='block';
+    document.getElementById('progressFill').style.width=c.progress+'%';
+    document.getElementById('progressPct').textContent=c.progress+'%';
+    document.getElementById('progressNote').textContent=c.progress<100?`Staff is actively working on your complaint (${c.progress}% complete).`:'Your complaint has been fully resolved.';
+  }
+  document.getElementById('sidebarInfo').innerHTML=`
+    <div class="info-item"><span class="label">Complaint ID</span><span class="val">#${c.id}</span></div>
+    <div class="info-item"><span class="label">Status</span><span class="val"><span class="badge ${badgeClass(c.status)}">${c.status}</span></span></div>
+    <div class="info-item"><span class="label">Category</span><span class="val">${esc(c.category)}</span></div>
+    <div class="info-item"><span class="label">Priority</span><span class="val" style="color:${pColor};">${c.priority}</span></div>
+    <div class="info-item"><span class="label">Submitted On</span><span class="val">${fmtShort(c.created_at)}</span></div>`;
+  document.getElementById('timeline').innerHTML=buildTimeline(c);
+  if(c.assigned_staff_name){
+    document.getElementById('staffCard').style.display='block';
+    document.getElementById('staffInfo').innerHTML=`
+      <div class="info-item"><span class="label">Name</span><span class="val">${esc(c.assigned_staff_name)}</span></div>
+      ${c.assigned_dept?`<div class="info-item"><span class="label">Department</span><span class="val">${esc(c.assigned_dept)}</span></div>`:''}`;
+  }
+  document.getElementById('detailLayout').style.display='grid';
+}
+init();
+</script>
+</body>
+</html>

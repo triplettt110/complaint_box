@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Submit Complaint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .submit-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xl);padding:36px;box-shadow:var(--shadow);max-width:720px;}
+  .submit-card h2{font-size:20px;font-weight:800;margin-bottom:6px;}
+  .submit-card .sub{font-size:14px;color:var(--ink-3);margin-bottom:28px;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .category-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+  .cat-btn{border:1.5px solid var(--border-2);border-radius:var(--r-md);padding:12px 10px;text-align:center;cursor:pointer;background:var(--bg);transition:all 0.15s;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink-2);}
+  .cat-btn:hover{border-color:var(--green-m);background:var(--green-l);color:var(--green);}
+  .cat-btn.selected{border-color:var(--green);background:var(--green-l);color:var(--green);}
+  .cat-icon{font-size:22px;display:block;margin-bottom:6px;}
+  .priority-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px;}
+  .priority-btn{border:1.5px solid var(--border-2);border-radius:var(--r-md);padding:10px 8px;text-align:center;cursor:pointer;background:var(--bg);font-family:inherit;font-size:13px;font-weight:700;transition:all 0.15s;}
+  .priority-btn.low{color:#16a34a;}.priority-btn.medium{color:#d97706;}.priority-btn.high{color:#dc2626;}.priority-btn.urgent{color:#7c3aed;}
+  .priority-btn.selected.low{border-color:#16a34a;background:#dcfce7;}.priority-btn.selected.medium{border-color:#d97706;background:#fef9c3;}
+  .priority-btn.selected.high{border-color:#dc2626;background:#fee2e2;}.priority-btn.selected.urgent{border-color:#7c3aed;background:#ede9fe;}
+  .char-count{font-size:12px;color:var(--ink-3);text-align:right;margin-top:4px;}
+  .attach-drop{border:2px dashed var(--border-2);border-radius:var(--r-lg);padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;background:var(--bg-2);min-height:110px;display:flex;align-items:center;justify-content:center;}
+  .attach-drop:hover{border-color:var(--green);background:var(--green-l);}
+  .attach-drop.has-file{border-color:var(--green);background:var(--green-l);border-style:solid;}
+  .attach-preview{display:none;flex-direction:column;align-items:center;gap:10px;width:100%;}
+  .attach-preview img{max-width:100%;max-height:220px;border-radius:var(--r-md);object-fit:contain;box-shadow:var(--shadow);}
+  .attach-remove{position:absolute;top:10px;right:10px;background:#fff;border:1px solid var(--border);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);z-index:2;}
+  .attach-remove:hover{background:#fee2e2;}
+  .attach-filename{font-size:12px;color:var(--green);font-weight:600;}
+  .success-banner{background:#d1fae5;border:1px solid #6ee7b7;border-radius:var(--r-lg);padding:20px 24px;display:none;align-items:center;gap:14px;margin-bottom:20px;}
+  .success-banner.show{display:flex;}
+  @media(max-width:640px){.form-row{grid-template-columns:1fr;}.category-grid{grid-template-columns:repeat(2,1fr);}.priority-row{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/student-dashboard">Dashboard</a>
+    <a href="/my-complaints">My Complaints</a>
+    <a href="/submit-complaint" class="active">Submit</a>
+    <a href="/profile">Profile</a>
+  </nav>
+  <div class="topbar-right"><div class="avatar" id="userAvatar">TT</div></div>
+</header>
+<nav class="sidebar">
+  <a href="/student-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <a href="/my-complaints"><span class="sidebar-icon">☰</span> My Complaints</a>
+  <a href="/submit-complaint" class="active"><span class="sidebar-icon">＋</span> Submit Complaint</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+<div class="page-body with-sidebar">
+  <div class="page-content">
+    <div class="page-heading">
+      <h1>Submit a Complaint</h1>
+      <p>Fill in the details below. Your complaint will be reviewed by the relevant department.</p>
+    </div>
+    <div class="success-banner" id="successBanner">
+      <div style="font-size:28px;">✅</div>
+      <div><h3 style="font-size:16px;font-weight:700;color:#065f46;margin-bottom:2px;">Complaint submitted successfully!</h3><p id="successMsg" style="font-size:13px;color:#047857;"></p></div>
+    </div>
+    <div class="submit-card">
+      <h2>Complaint Details</h2>
+      <p class="sub">Please provide as much detail as possible to help us resolve the issue quickly.</p>
+      <div class="form-group">
+        <label class="form-label">Category <span style="color:#e53e3e;">*</span></label>
+        <div class="category-grid">
+          <button class="cat-btn" data-val="IT / Technology" onclick="selectCat(this)"><span class="cat-icon">🖥️</span>IT / Technology</button>
+          <button class="cat-btn" data-val="Maintenance" onclick="selectCat(this)"><span class="cat-icon">🔧</span>Maintenance</button>
+          <button class="cat-btn" data-val="Facilities" onclick="selectCat(this)"><span class="cat-icon">🏗️</span>Facilities</button>
+          <button class="cat-btn" data-val="Canteen" onclick="selectCat(this)"><span class="cat-icon">🍽️</span>Canteen</button>
+          <button class="cat-btn" data-val="Security" onclick="selectCat(this)"><span class="cat-icon">🛡️</span>Security</button>
+          <button class="cat-btn" data-val="Other" onclick="selectCat(this)"><span class="cat-icon">📦</span>Other</button>
+        </div>
+        <input type="hidden" id="category">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Complaint Title <span style="color:#e53e3e;">*</span></label>
+        <input type="text" class="form-input" id="title" placeholder="e.g. Broken projector in Lab 3" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description <span style="color:#e53e3e;">*</span></label>
+        <textarea class="form-input" id="description" rows="5" placeholder="Describe the issue in detail..." maxlength="1000" oninput="updateCount(this,'descCount',1000)"></textarea>
+        <div class="char-count"><span id="descCount">0</span>/1000</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input type="text" class="form-input" id="location" placeholder="e.g. Lab 3, Block B">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date Occurred</label>
+          <input type="date" class="form-input" id="date_occurred">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority Level <span style="color:#e53e3e;">*</span></label>
+        <div class="priority-row">
+          <button class="priority-btn low"    data-val="Low"    onclick="selectPriority(this)">🟢 Low</button>
+          <button class="priority-btn medium" data-val="Medium" onclick="selectPriority(this)">🟡 Medium</button>
+          <button class="priority-btn high"   data-val="High"   onclick="selectPriority(this)">🔴 High</button>
+          <button class="priority-btn urgent" data-val="Urgent" onclick="selectPriority(this)">🚨 Urgent</button>
+        </div>
+        <input type="hidden" id="priority" value="Medium">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Additional Notes</label>
+        <textarea class="form-input" id="notes" rows="3" placeholder="Anything else we should know? (Optional)" maxlength="500" oninput="updateCount(this,'notesCount',500)"></textarea>
+        <div class="char-count"><span id="notesCount">0</span>/500</div>
+      </div>
+      <!-- Attachment -->
+      <div class="form-group">
+        <label class="form-label">Attach Image <span style="font-size:12px;color:var(--ink-3);font-weight:400;">— Optional, max 2MB</span></label>
+        <div class="attach-drop" id="attachDrop"
+          onclick="document.getElementById('attachInput').click()"
+          ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <input type="file" id="attachInput" accept="image/*" style="display:none;" onchange="handleAttach(event)">
+          <div id="attachPlaceholder">
+            <div style="font-size:36px;margin-bottom:8px;">📎</div>
+            <div style="font-size:14px;font-weight:600;color:var(--ink-2);">Click or drag & drop an image</div>
+            <div style="font-size:12px;color:var(--ink-3);margin-top:4px;">PNG, JPG, GIF, WEBP — up to 2MB</div>
+          </div>
+          <div class="attach-preview" id="attachPreview">
+            <button class="attach-remove" type="button" onclick="removeAttach(event)">✕</button>
+            <img id="attachImg" src="" alt="Attachment preview">
+            <span class="attach-filename" id="attachFilename"></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" id="submitBtn" onclick="doSubmit()">Submit Complaint →</button>
+        <button class="btn btn-secondary btn-lg" onclick="resetForm()">Clear form</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let selectedCategory='',selectedPriority='Medium',attachmentBase64='';
+function selectCat(btn){document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedCategory=btn.dataset.val;document.getElementById('category').value=selectedCategory;}
+function selectPriority(btn){document.querySelectorAll('.priority-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedPriority=btn.dataset.val;document.getElementById('priority').value=selectedPriority;}
+document.querySelector('.priority-btn.medium').classList.add('selected');
+function updateCount(el,id,max){document.getElementById(id).textContent=el.value.length;}
+function processFile(file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Please select an image file.');return;}
+  if(file.size>2*1024*1024){alert('Image must be under 2MB.');return;}
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    attachmentBase64=e.target.result;
+    document.getElementById('attachImg').src=attachmentBase64;
+    document.getElementById('attachFilename').textContent=file.name+' ('+(file.size/1024).toFixed(1)+' KB)';
+    document.getElementById('attachPlaceholder').style.display='none';
+    document.getElementById('attachPreview').style.display='flex';
+    document.getElementById('attachDrop').classList.add('has-file');
+  };
+  reader.readAsDataURL(file);
+}
+function handleAttach(e){processFile(e.target.files[0]);}
+function handleDragOver(e){e.preventDefault();document.getElementById('attachDrop').style.borderColor='var(--green)';}
+function handleDragLeave(){if(!attachmentBase64)document.getElementById('attachDrop').style.borderColor='';}
+function handleDrop(e){e.preventDefault();processFile(e.dataTransfer.files[0]);}
+function removeAttach(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  attachmentBase64='';
+  document.getElementById('attachInput').value='';
+  document.getElementById('attachImg').src='';
+  document.getElementById('attachFilename').textContent='';
+  document.getElementById('attachPlaceholder').style.display='block';
+  document.getElementById('attachPreview').style.display='none';
+  document.getElementById('attachDrop').classList.remove('has-file');
+  document.getElementById('attachDrop').style.borderColor='';
+}
+function resetForm(){
+  document.getElementById('title').value='';document.getElementById('description').value='';
+  document.getElementById('location').value='';document.getElementById('notes').value='';
+  document.getElementById('date_occurred').value='';
+  document.getElementById('descCount').textContent='0';document.getElementById('notesCount').textContent='0';
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.priority-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector('.priority-btn.medium').classList.add('selected');
+  selectedCategory='';selectedPriority='Medium';
+  removeAttach(null);
+}
+async function doLogout(){await fetch('/auth/logout',{method:'POST',credentials:'include'});localStorage.removeItem('cb_user');window.location.href='/login';}
+async function doSubmit(){
+  const title=document.getElementById('title').value.trim();
+  const description=document.getElementById('description').value.trim();
+  const location=document.getElementById('location').value.trim();
+  if(!title){alert('Please enter a title.');return;}
+  if(!description){alert('Please enter a description.');return;}
+  if(!selectedCategory){alert('Please select a category.');return;}
+  const btn=document.getElementById('submitBtn');
+  btn.textContent='Submitting...';btn.disabled=true;
+  const payload={title,description,category:selectedCategory,location,priority:selectedPriority,student_id:window._userId||0,attachment:attachmentBase64};
+  try{
+    const res=await fetch('/complaints',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(res.ok){
+      const banner=document.getElementById('successBanner');
+      document.getElementById('successMsg').textContent='Complaint #'+data.id+' submitted! We\'ll get back to you soon.';
+      banner.classList.add('show');banner.scrollIntoView({behavior:'smooth'});
+      resetForm();setTimeout(()=>{window.location.href='/my-complaints';},2500);
+    }else{alert(data.error||'Submission failed.');}
+  }catch{alert('Network error. Please try again.');}
+  finally{btn.textContent='Submit Complaint →';btn.disabled=false;}
+}
+async function init(){
+  let user=JSON.parse(localStorage.getItem('cb_user')||'null');
+  if(!user){const res=await fetch('/auth/session',{credentials:'include'});if(!res.ok){window.location.href='/login';return;}const d=await res.json();user={id:parseInt(d.id),fname:d.name?d.name.split(' ')[0]:'User',lname:'',role:d.role};localStorage.setItem('cb_user',JSON.stringify(user));}
+  if(user.role==='staff'){window.location.href='/staff-dashboard';return;}
+  document.getElementById('userAvatar').textContent=((user.fname||'S')[0]+(user.lname||'T')[0]).toUpperCase();
+  window._userId=user.id;
+}
+init();
+</script>
+</body>
+</html>

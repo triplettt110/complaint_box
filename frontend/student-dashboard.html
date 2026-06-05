@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Student Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .greeting-banner {
+    background: linear-gradient(135deg, var(--green) 0%, #1e4620 100%);
+    border-radius: var(--r-xl); padding: 28px 32px; margin-bottom: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #fff; box-shadow: 0 4px 20px rgba(44,95,45,0.25);
+  }
+  .greeting-text h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .greeting-text p  { font-size: 14px; opacity: 0.8; }
+  .greeting-cta .btn { background: #fff; color: var(--green); font-weight: 700; }
+  .greeting-cta .btn:hover { background: var(--green-l); }
+  .complaints-list { display: flex; flex-direction: column; gap: 12px; }
+  .complaint-row {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--r-lg); padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: var(--shadow); transition: all 0.15s;
+    text-decoration: none; color: inherit; cursor: pointer;
+  }
+  .complaint-row:hover { border-color: var(--green-m); transform: translateX(2px); box-shadow: var(--shadow-lg); }
+  .complaint-row-icon { width: 42px; height: 42px; border-radius: var(--r-md); background: var(--bg-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .complaint-row-body { flex: 1; min-width: 0; }
+  .complaint-row-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .complaint-row-meta  { font-size: 13px; color: var(--ink-3); }
+  .complaint-row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .progress-wrap { width: 120px; }
+  .progress-label { font-size: 11px; color: var(--ink-3); text-align: right; margin-bottom: 4px; }
+  .quick-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .quick-link { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 20px; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow); transition: all 0.15s; }
+  .quick-link:hover { border-color: var(--green-m); background: var(--green-l); }
+  .quick-link-icon { width: 44px; height: 44px; border-radius: var(--r-md); background: var(--green-l); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .quick-link-label { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+  .quick-link-sub { font-size: 12px; color: var(--ink-3); }
+  @media (max-width: 768px) { .quick-links { grid-template-columns: 1fr; } .greeting-banner { flex-direction: column; gap: 16px; } .stat-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/student-dashboard" class="active">Dashboard</a>
+    <a href="/my-complaints">My Complaints</a>
+    <a href="/submit-complaint">Submit</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="avatar" id="userAvatar" title="">TT</div>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <a href="/student-dashboard" class="active"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <a href="/my-complaints"><span class="sidebar-icon">☰</span> My Complaints</a>
+  <a href="/submit-complaint"><span class="sidebar-icon">＋</span> Submit Complaint</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+
+<div class="page-body with-sidebar">
+  <div class="page-content">
+
+    <div class="greeting-banner">
+      <div class="greeting-text">
+        <h2 id="greetingText">Good morning 👋</h2>
+        <p id="greetingSub">Loading your complaints...</p>
+      </div>
+      <div class="greeting-cta">
+        <a href="/submit-complaint" class="btn btn-lg">+ New Complaint</a>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="statTotal">—</div><div class="stat-lbl">Total Submitted</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--amber);"><div class="stat-num" style="color:var(--amber);" id="statOpen">—</div><div class="stat-lbl">Open</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--blue);"><div class="stat-num" style="color:var(--blue);" id="statProgress">—</div><div class="stat-lbl">In Progress</div></div>
+      <div class="stat-card" style="border-left:3px solid var(--teal);"><div class="stat-num" style="color:var(--teal);" id="statResolved">—</div><div class="stat-lbl">Resolved</div></div>
+    </div>
+
+    <div class="quick-links">
+      <a href="/submit-complaint" class="quick-link">
+        <div class="quick-link-icon">📝</div>
+        <div><div class="quick-link-label">Submit Complaint</div><div class="quick-link-sub">Report a new issue</div></div>
+      </a>
+      <a href="/my-complaints" class="quick-link">
+        <div class="quick-link-icon">📋</div>
+        <div><div class="quick-link-label">View All</div><div class="quick-link-sub">See full history</div></div>
+      </a>
+      <a href="#" class="quick-link">
+        <div class="quick-link-icon">◯</div>
+        <div><div class="quick-link-label">My Profile</div><div class="quick-link-sub">Update your info</div></div>
+      </a>
+    </div>
+
+    <div class="page-heading">
+      <h1>Recent Complaints</h1>
+      <p>Your latest submitted complaints and their current status</p>
+    </div>
+
+    <div class="complaints-list" id="recentList">
+      <div style="text-align:center;padding:32px;color:var(--ink-3);">Loading...</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px;">
+      <a href="/my-complaints" class="btn btn-secondary">View all complaints →</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CATEGORY_ICONS = { 'IT / Technology':'🖥️','Maintenance':'🔧','Facilities':'🏗️','Canteen':'🍽️','Security':'🛡️','Other':'📦','IT':'🖥️' };
+
+function getIcon(cat) { return CATEGORY_ICONS[cat] || '📋'; }
+
+function badgeClass(status) {
+  const m = { 'Open':'badge-open','In Progress':'badge-progress','Resolved':'badge-resolved','Pending':'badge-pending' };
+  return m[status] || 'badge-pending';
+}
+
+function formatDate(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function shortDate(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short'});
+}
+
+async function doLogout() {
+  await fetch('/auth/logout',{method:'POST',credentials:'include'});
+  localStorage.removeItem('cb_user');
+  window.location.href = '/login';
+}
+
+async function init() {
+  // Session check
+  let user = JSON.parse(localStorage.getItem('cb_user') || 'null');
+  if (!user) {
+    const res = await fetch('/auth/session',{credentials:'include'});
+    if (!res.ok) { window.location.href='/login'; return; }
+    const d = await res.json();
+    user = { id: d.id, fname: d.name ? d.name.split(' ')[0] : 'User', role: d.role };
+  }
+  if (user.role === 'staff') { window.location.href='/staff-dashboard'; return; }
+
+  const name = user.fname || 'Student';
+  const initials = (user.fname||'S')[0].toUpperCase() + (user.lname||'T')[0].toUpperCase();
+  document.getElementById('userAvatar').textContent = initials;
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greetingText').textContent = `${greet}, ${name} 👋`;
+
+  // Load stats
+  const sRes = await fetch(`/stats/student?student_id=${user.id}`,{credentials:'include'});
+  if (sRes.ok) {
+    const s = await sRes.json();
+    document.getElementById('statTotal').textContent    = s.total    || 0;
+    document.getElementById('statOpen').textContent     = s.open     || 0;
+    document.getElementById('statProgress').textContent = s.in_progress || 0;
+    document.getElementById('statResolved').textContent = s.resolved || 0;
+    const ip = s.in_progress || 0, o = s.open || 0;
+    document.getElementById('greetingSub').textContent =
+      ip > 0 || o > 0
+        ? `You have ${ip} complaint${ip!==1?'s':''} in progress and ${o} open.`
+        : s.resolved > 0 ? 'All your complaints are resolved. 🎉' : 'No complaints submitted yet.';
+  }
+
+  // Load recent complaints
+  const cRes = await fetch(`/complaints/mine?student_id=${user.id}`,{credentials:'include'});
+  const list = document.getElementById('recentList');
+  if (!cRes.ok) { list.innerHTML='<p style="color:var(--ink-3);text-align:center;padding:24px;">Failed to load complaints.</p>'; return; }
+  const complaints = await cRes.json();
+  const recent = complaints.slice(0,3);
+
+  if (!recent.length) {
+    list.innerHTML=`<div style="text-align:center;padding:48px 24px;color:var(--ink-3);">
+      <div style="font-size:48px;margin-bottom:12px;">📭</div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:6px;color:var(--ink);">No complaints yet</h3>
+      <p>You haven't submitted any complaints yet.</p>
+      <a href="/submit-complaint" class="btn btn-primary" style="margin-top:16px;">Submit your first complaint</a>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = recent.map(c => {
+    const hasProg = c.status === 'In Progress' && c.progress > 0;
+    return `
+    <div class="complaint-row" onclick="window.location='/complaint-detail?id=${c.id}'">
+      <div class="complaint-row-icon">${getIcon(c.category)}</div>
+      <div class="complaint-row-body">
+        <div class="complaint-row-title">${esc(c.title)}</div>
+        <div class="complaint-row-meta">${esc(c.category)} &nbsp;·&nbsp; Submitted ${formatDate(c.created_at)} &nbsp;·&nbsp; ${c.assigned_staff_name ? 'Assigned to '+esc(c.assigned_staff_name) : 'Unassigned'}</div>
+        ${hasProg ? `<div class="progress-wrap" style="margin-top:8px;"><div class="progress-label">${c.progress}% complete</div><div class="progress"><div class="progress-fill" style="width:${c.progress}%;"></div></div></div>` : ''}
+      </div>
+      <div class="complaint-row-right">
+        <span class="badge ${badgeClass(c.status)}">${c.status}</span>
+        <span style="font-size:12px;color:var(--ink-3);">${shortDate(c.created_at)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  body { background: var(--bg); }
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 40px 24px;
+    background: linear-gradient(160deg, var(--green-l) 0%, var(--bg) 55%);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(44,95,45,0.06) 0%, transparent 70%);
+    top: -100px; right: -100px;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-l); border: 1px solid var(--green-m);
+    color: var(--green); padding: 5px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; margin-bottom: 24px;
+  }
+  .hero-badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 62px); font-weight: 800; color: var(--ink);
+    line-height: 1.1; margin-bottom: 18px; max-width: 700px;
+  }
+  .hero h1 em { color: var(--green); font-style: normal; }
+  .hero p { font-size: 18px; color: var(--ink-2); max-width: 500px; margin-bottom: 40px; line-height: 1.6; }
+  .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 480px; width: 100%; margin-bottom: 48px; }
+  .role-card {
+    border: 2px solid var(--border-2); border-radius: var(--r-xl);
+    padding: 24px 20px; background: var(--bg);
+    cursor: pointer; text-decoration: none; color: inherit;
+    transition: all 0.2s; display: block; text-align: left; box-shadow: var(--shadow);
+  }
+  .role-card:hover { border-color: var(--green); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(44,95,45,0.15); }
+  .role-card.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .role-card.primary:hover { background: #245025; }
+  .role-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .role-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .role-desc { font-size: 13px; opacity: 0.7; }
+  .role-card.primary .role-desc { opacity: 0.85; color: #fff; }
+  .role-arrow { float: right; font-size: 18px; margin-top: -2px; }
+  .how { padding: 80px 24px; background: var(--bg); }
+  .section-label { text-align: center; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); margin-bottom: 12px; }
+  .section-title { text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 48px; color: var(--ink); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 860px; margin: 0 auto; }
+  .step { text-align: center; padding: 32px 24px; border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--bg); box-shadow: var(--shadow); transition: transform 0.2s; }
+  .step:hover { transform: translateY(-4px); }
+  .step-num { width: 48px; height: 48px; border-radius: 50%; background: var(--green-l); border: 2px solid var(--green-m); color: var(--green); font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+  .step h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .step p  { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .notices { padding: 60px 24px; background: var(--bg-2); }
+  .notices-inner { max-width: 700px; margin: 0 auto; }
+  .notice-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: var(--shadow); }
+  .notice-card:last-child { margin-bottom: 0; }
+  .notice-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+  .notice-meta  { font-size: 13px; color: var(--ink-3); }
+  .land-topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 60px; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; gap: 16px; }
+  .land-nav { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+  .land-nav a { padding: 7px 14px; font-size: 14px; font-weight: 500; color: var(--ink-2); border-radius: var(--r-md); text-decoration: none; transition: all 0.15s; }
+  .land-nav a:hover { background: var(--bg-3); color: var(--ink); }
+  footer { text-align: center; padding: 28px; font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--border); }
+  @media (max-width: 640px) { .role-cards { grid-template-columns: 1fr; max-width: 320px; } .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="land-topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="land-nav">
+    <a href="#how">How it works</a>
+    <a href="#notices">Notices</a>
+    <a href="/login" class="btn btn-secondary btn-sm">Sign in</a>
+    <a href="/register" class="btn btn-primary btn-sm">Register</a>
+  </nav>
+</header>
+
+<section class="hero" style="padding-top:100px;">
+  <div class="hero-badge"><span></span> Gyalpozning CIT — Internal Portal</div>
+  <h1>Manage campus complaints <em>the right way</em></h1>
+  <p>A centralized, digital system for submitting, tracking, and resolving college complaints — built for students and service staff.</p>
+  <div class="role-cards">
+    <a href="/login?role=student" class="role-card primary">
+      <span class="role-icon">🎓</span>
+      <div class="role-title">I'm a Student <span class="role-arrow">→</span></div>
+      <div class="role-desc">Submit and track your complaints</div>
+    </a>
+    <a href="/login?role=staff" class="role-card">
+      <span class="role-icon">🔧</span>
+      <div class="role-title">I'm Service Staff <span class="role-arrow">→</span></div>
+      <div class="role-desc">View and resolve complaints</div>
+    </a>
+  </div>
+  <p style="font-size:13px;color:var(--ink-3);">Already have an account? <a href="/login" style="color:var(--green);font-weight:600;">Sign in here →</a></p>
+</section>
+
+<section class="how" id="how">
+  <div class="section-label">Process</div>
+  <div class="section-title">How it works</div>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><h3>Submit a Complaint</h3><p>Fill out a structured form with your complaint details, category, location and priority level.</p></div>
+    <div class="step"><div class="step-num">02</div><h3>Track in Real Time</h3><p>Monitor the status of your complaint through every stage — from submission to resolution.</p></div>
+    <div class="step"><div class="step-num">03</div><h3>Issue Resolved</h3><p>Receive confirmation once service staff has resolved the complaint with full timeline history.</p></div>
+  </div>
+</section>
+
+<section class="notices" id="notices">
+  <div class="notices-inner">
+    <div class="section-label" style="text-align:left;">Recent Notices</div>
+    <h2 style="font-size:24px;font-weight:800;margin-bottom:24px;color:var(--ink);">Campus Updates</h2>
+    <div class="notice-card"><div><div class="notice-title">System maintenance scheduled for May 5, 2025</div><div class="notice-meta">Admin · 2 days ago</div></div><span class="badge badge-pending">Notice</span></div>
+    <div class="notice-card"><div><div class="notice-title">New complaint categories added — Facilities &amp; IT</div><div class="notice-meta">Admin · 1 week ago</div></div><span class="badge badge-resolved">Update</span></div>
+    <div class="notice-card"><div><div class="notice-title">Student portal response time improved to under 24 hours</div><div class="notice-meta">Admin · 2 weeks ago</div></div><span class="badge badge-open">Info</span></div>
+  </div>
+</section>
+
+<footer>&copy; 2025 Gyalpozning College of Information Technology &mdash; Complaint Box System</footer>
+</body>
+</html>

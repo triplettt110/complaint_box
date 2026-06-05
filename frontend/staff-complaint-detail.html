@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Manage Complaint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  .detail-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+  .detail-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .detail-card h2{font-size:22px;font-weight:800;margin-bottom:12px;line-height:1.3;}
+  .detail-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;}
+  .detail-section{margin-bottom:24px;}
+  .detail-section h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:10px;}
+  .detail-section p{font-size:15px;color:var(--ink);line-height:1.7;}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+  .meta-item{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;}
+  .meta-key{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:4px;}
+  .meta-val{font-size:14px;font-weight:600;color:var(--ink);}
+  .action-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow);margin-bottom:16px;}
+  .action-card h3{font-size:16px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+  .status-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .status-btn{border:1.5px solid var(--border-2);border-radius:var(--r-md);padding:10px 8px;text-align:center;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;background:var(--bg);transition:all 0.15s;}
+  .status-btn:hover{border-color:var(--green);}
+  .sel-Open{border-color:#d97706!important;background:#fef9c3!important;color:#92400e!important;}
+  .sel-Pending{border-color:#6b7280!important;background:#f3f4f6!important;color:#374151!important;}
+  .sel-InProgress{border-color:#2563eb!important;background:#dbeafe!important;color:#1e40af!important;}
+  .sel-Resolved{border-color:#16a34a!important;background:#dcfce7!important;color:#166534!important;}
+  .progress-slider-wrap{margin-top:16px;}
+  .progress-slider-wrap label{font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;display:flex;justify-content:space-between;margin-bottom:8px;}
+  input[type=range]{width:100%;accent-color:var(--green);cursor:pointer;}
+  .range-marks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-3);margin-top:4px;}
+  .student-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:16px;}
+  .student-row{display:flex;align-items:center;gap:12px;}
+  .student-av{width:44px;height:44px;border-radius:50%;background:var(--green-l);border:2px solid var(--green-m);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:var(--green);flex-shrink:0;}
+  .student-info h4{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+  .student-info p{font-size:13px;color:var(--ink-3);}
+  .attachment-wrap{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;display:inline-block;max-width:100%;cursor:pointer;transition:opacity 0.15s;}
+  .attachment-wrap:hover{opacity:0.9;}
+  .attachment-wrap img{max-width:100%;max-height:280px;object-fit:contain;display:block;}
+  .save-sticky{position:sticky;bottom:16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow-lg);}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:var(--r-lg);font-size:14px;font-weight:600;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;z-index:999;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast.ok{background:#166534;}.toast.err{background:#991b1b;}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);font-size:14px;font-weight:600;text-decoration:none;margin-bottom:20px;transition:color 0.15s;}
+  .back-btn:hover{color:var(--green);}
+  .priority-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;}
+  @media(max-width:900px){.detail-layout{grid-template-columns:1fr;}.meta-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="topbar-brand"><div class="brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div> Complaint Box</a>
+  <nav class="topbar-nav">
+    <a href="/staff-dashboard">Dashboard</a>
+    <a href="/profile">Profile</a>
+  </nav>
+  <div class="topbar-right"><div class="avatar" id="userAvatar">ST</div></div>
+</header>
+<nav class="sidebar">
+  <a href="/staff-dashboard"><span class="sidebar-icon">⊞</span> Dashboard</a>
+  <div class="sidebar-divider"></div>
+  <a href="/profile"><span class="sidebar-icon">◯</span> My Profile</a>
+  <a href="#" onclick="doLogout()"><span class="sidebar-icon">→</span> Sign Out</a>
+</nav>
+<div class="page-body with-sidebar">
+  <div class="page-content">
+    <a href="/staff-dashboard" class="back-btn">← Back to Dashboard</a>
+    <div id="loadingState" style="text-align:center;padding:60px;color:var(--ink-3);">Loading complaint...</div>
+    <div id="mainLayout" class="detail-layout" style="display:none;">
+      <!-- LEFT -->
+      <div>
+        <div class="detail-card">
+          <div class="detail-badges" id="detailBadges"></div>
+          <h2 id="detailTitle">—</h2>
+          <div class="meta-grid" id="metaGrid"></div>
+          <div class="detail-section">
+            <h3>Full Description</h3>
+            <p id="detailDesc">—</p>
+          </div>
+          <!-- Attachment from student -->
+          <div id="attachmentWrap" style="display:none;" class="detail-section">
+            <h3>📎 Attachment from Student</h3>
+            <div class="attachment-wrap" onclick="window.open(document.getElementById('attachmentImg').src,'_blank')">
+              <img id="attachmentImg" src="" alt="Complaint attachment">
+            </div>
+            <p style="font-size:12px;color:var(--ink-3);margin-top:6px;">Click to view full size</p>
+          </div>
+          <!-- Current resolution note -->
+          <div id="currentResWrap" style="display:none;" class="detail-section">
+            <h3>Current Resolution Note</h3>
+            <div style="background:var(--green-l);border:1px solid var(--green-m);border-radius:var(--r-lg);padding:14px 16px;">
+              <p id="currentResNote" style="color:var(--ink);font-size:14px;line-height:1.6;"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT: Action Panel -->
+      <div>
+        <!-- Student info -->
+        <div class="action-card">
+          <h3>👤 Submitted By</h3>
+          <div class="student-row">
+            <div class="student-av" id="studentAv">TT</div>
+            <div class="student-info">
+              <h4 id="studentName">—</h4>
+              <p id="studentEmail">—</p>
+              <p id="studentCode" style="font-size:12px;color:var(--ink-3);margin-top:1px;"></p>
+            </div>
+          </div>
+        </div>
+        <!-- Update Status -->
+        <div class="action-card">
+          <h3>⚙️ Update Status</h3>
+          <div class="status-btns">
+            <button class="status-btn" data-val="Open"        onclick="selectStatus(this)">🟡 Open</button>
+            <button class="status-btn" data-val="Pending"     onclick="selectStatus(this)">⏸ Pending</button>
+            <button class="status-btn" data-val="In Progress" onclick="selectStatus(this)">🔵 In Progress</button>
+            <button class="status-btn" data-val="Resolved"    onclick="selectStatus(this)">✅ Resolved</button>
+          </div>
+          <div class="progress-slider-wrap">
+            <label>Resolution Progress <span id="progressVal">0%</span></label>
+            <input type="range" id="progressSlider" min="0" max="100" step="5" value="0"
+              oninput="document.getElementById('progressVal').textContent=this.value+'%'">
+            <div class="range-marks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          </div>
+        </div>
+        <!-- Assign Staff -->
+        <div class="action-card">
+          <h3>👥 Assign to Staff Member</h3>
+          <div class="form-group">
+            <label class="form-label">Select staff member</label>
+            <select class="form-input" id="assignedStaff">
+              <option value="0">— Leave unassigned —</option>
+            </select>
+          </div>
+        </div>
+        <!-- Resolution Note -->
+        <div class="action-card">
+          <h3>📝 Resolution Note</h3>
+          <div class="form-group">
+            <textarea class="form-input" id="resolutionNote" rows="4"
+              placeholder="Describe what action was taken or what the resolution is..."></textarea>
+          </div>
+        </div>
+        <!-- Save / Delete -->
+        <div class="save-sticky">
+          <button class="btn btn-primary btn-lg btn-full" id="saveBtn" onclick="saveChanges()">Save Changes →</button>
+          <button class="btn btn-danger btn-full" style="margin-top:8px;" onclick="confirmDelete()">Delete Complaint</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let currentComplaint=null,selectedStatus='';
+const pColors={Low:'#16a34a',Medium:'#d97706',High:'#dc2626',Urgent:'#7c3aed'};
+const CAT_ICONS={'IT / Technology':'🖥️','Maintenance':'🔧','Facilities':'🏗️','Canteen':'🍽️','Security':'🛡️','Other':'📦','IT':'🖥️'};
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function badgeClass(st){return{Open:'badge-open','In Progress':'badge-progress',Resolved:'badge-resolved',Pending:'badge-pending'}[st]||'badge-pending';}
+function fmt(d){if(!d)return'—';return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function showToast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+type;setTimeout(()=>{t.className='toast';},3000);}
+function selectStatus(btn){
+  document.querySelectorAll('.status-btn').forEach(b=>b.className='status-btn');
+  selectedStatus=btn.dataset.val;
+  const key='sel-'+selectedStatus.replace(' ','');
+  btn.classList.add(key);
+  if(selectedStatus==='Resolved'){document.getElementById('progressSlider').value=100;document.getElementById('progressVal').textContent='100%';}
+}
+async function doLogout(){await fetch('/auth/logout',{method:'POST',credentials:'include'});localStorage.removeItem('cb_user');window.location.href='/login';}
+async function loadStaff(){
+  const res=await fetch('/users/staff',{credentials:'include'});
+  if(!res.ok)return;
+  const staff=await res.json()||[];
+  const sel=document.getElementById('assignedStaff');
+  staff.forEach(s=>{
+    const opt=document.createElement('option');
+    opt.value=s.id;
+    opt.textContent=s.fname+' '+s.lname+(s.department?' ('+s.department+')':'');
+    sel.appendChild(opt);
+  });
+}
+async function saveChanges(){
+  if(!currentComplaint)return;
+  const status=selectedStatus||currentComplaint.status;
+  const assignedId=parseInt(document.getElementById('assignedStaff').value)||0;
+  const note=document.getElementById('resolutionNote').value.trim();
+  const progress=parseInt(document.getElementById('progressSlider').value)||0;
+  const btn=document.getElementById('saveBtn');
+  btn.textContent='Saving...';btn.disabled=true;
+  try{
+    const res=await fetch(`/complaints/${currentComplaint.id}`,{
+      method:'PUT',headers:{'Content-Type':'application/json'},credentials:'include',
+      body:JSON.stringify({status,assigned_staff_id:assignedId,resolution_note:note,progress})
+    });
+    const data=await res.json();
+    if(res.ok){
+      showToast('Complaint updated successfully!','ok');
+      currentComplaint.status=status;
+      if(note){document.getElementById('currentResWrap').style.display='block';document.getElementById('currentResNote').textContent=note;}
+      const badge=document.getElementById('detailBadges').querySelector('.badge');
+      badge.className='badge '+badgeClass(status);badge.textContent=status;
+    }else{showToast(data.error||'Update failed','err');}
+  }catch{showToast('Network error','err');}
+  finally{btn.textContent='Save Changes →';btn.disabled=false;}
+}
+async function confirmDelete(){
+  if(!currentComplaint)return;
+  if(!confirm(`Delete complaint #${currentComplaint.id} permanently?\n\nThis cannot be undone.`))return;
+  try{
+    const res=await fetch(`/complaints/${currentComplaint.id}`,{method:'DELETE',credentials:'include'});
+    if(res.ok){showToast('Deleted','ok');setTimeout(()=>{window.location.href='/staff-dashboard';},1500);}
+    else{const d=await res.json();showToast(d.error||'Delete failed','err');}
+  }catch{showToast('Network error','err');}
+}
+async function init(){
+  let user=JSON.parse(localStorage.getItem('cb_user')||'null');
+  if(!user){const r=await fetch('/auth/session',{credentials:'include'});if(!r.ok){window.location.href='/login';return;}const d=await r.json();user={id:parseInt(d.id),fname:d.name?d.name.split(' ')[0]:'Staff',lname:'',role:d.role};localStorage.setItem('cb_user',JSON.stringify(user));}
+  if(user.role!=='staff'){window.location.href='/student-dashboard';return;}
+  document.getElementById('userAvatar').textContent=((user.fname||'S')[0]+(user.lname||'T')[0]).toUpperCase();
+  const params=new URLSearchParams(window.location.search);
+  const id=params.get('id');
+  if(!id){window.location.href='/staff-dashboard';return;}
+  await loadStaff();
+  const res=await fetch(`/complaints/${id}`,{credentials:'include'});
+  document.getElementById('loadingState').style.display='none';
+  if(!res.ok){
+    document.getElementById('mainLayout').innerHTML='<div class="detail-card"><h2>Complaint not found</h2><a href="/staff-dashboard" class="btn btn-primary" style="margin-top:16px;">← Back</a></div>';
+    document.getElementById('mainLayout').style.display='block';return;
+  }
+  const c=await res.json();
+  currentComplaint=c;
+  // Badges
+  const pColor=pColors[c.priority]||'#d97706';
+  document.getElementById('detailBadges').innerHTML=`
+    <span class="badge ${badgeClass(c.status)}">${c.status}</span>
+    <span class="priority-pill" style="color:${pColor};background:${pColor}18;">${c.priority} Priority</span>
+    <span style="font-size:13px;color:var(--ink-3);">#${c.id}</span>`;
+  document.getElementById('detailTitle').textContent=c.title||'—';
+  document.getElementById('detailDesc').textContent=c.description||'—';
+  // Attachment
+  if(c.attachment){
+    document.getElementById('attachmentWrap').style.display='block';
+    document.getElementById('attachmentImg').src=c.attachment;
+  }
+  // Meta grid
+  document.getElementById('metaGrid').innerHTML=`
+    <div class="meta-item"><div class="meta-key">Category</div><div class="meta-val">${CAT_ICONS[c.category]||'📋'} ${esc(c.category)}</div></div>
+    <div class="meta-item"><div class="meta-key">Location</div><div class="meta-val">${c.location?'📍 '+esc(c.location):'—'}</div></div>
+    <div class="meta-item"><div class="meta-key">Submitted</div><div class="meta-val">${fmt(c.created_at)}</div></div>
+    <div class="meta-item"><div class="meta-key">Last Updated</div><div class="meta-val">${fmt(c.updated_at)}</div></div>`;
+  // Student info
+  const sname=c.student_name||'Unknown';
+  document.getElementById('studentAv').textContent=(sname.split(' ').map(w=>w[0]).join('').substring(0,2)||'??').toUpperCase();
+  document.getElementById('studentName').textContent=sname;
+  document.getElementById('studentEmail').textContent=c.student_email||'';
+  document.getElementById('studentCode').textContent=c.student_code?'ID: '+c.student_code:'';
+  // Status buttons
+  document.querySelectorAll('.status-btn').forEach(b=>{if(b.dataset.val===c.status)selectStatus(b);});
+  // Progress
+  const prog=c.progress||0;
+  document.getElementById('progressSlider').value=prog;
+  document.getElementById('progressVal').textContent=prog+'%';
+  // Assign staff
+  if(c.assigned_staff_id){
+    const sel=document.getElementById('assignedStaff');
+    for(let i=0;i<sel.options.length;i++){if(parseInt(sel.options[i].value)===c.assigned_staff_id){sel.selectedIndex=i;break;}}
+  }
+  // Resolution note
+  if(c.resolution_note){
+    document.getElementById('currentResWrap').style.display='block';
+    document.getElementById('currentResNote').textContent=c.resolution_note;
+    document.getElementById('resolutionNote').value=c.resolution_note;
+  }
+  document.getElementById('mainLayout').style.display='grid';
+}
+init();
+</script>
+</body>
+</html>

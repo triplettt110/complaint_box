@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complaint Box — Create Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/shared.css">
+<style>
+  body { background: var(--bg-2); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .auth-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; width: 100%; }
+  .auth-left { background: var(--ink); padding: 60px 56px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+  .auth-left::before { content: ''; position: absolute; width: 500px; height: 500px; border-radius: 50%; background: rgba(255,255,255,0.03); bottom: -150px; right: -150px; }
+  .auth-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 56px; text-decoration: none; }
+  .auth-brand-mark { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .auth-brand-mark img { width: 42px; height: 42px; object-fit: contain; filter: brightness(0) invert(1); }
+  .auth-brand-name { font-size: 18px; font-weight: 700; color: #fff; }
+  .auth-left h2 { font-size: 32px; font-weight: 800; color: #fff; margin-bottom: 16px; line-height: 1.2; }
+  .auth-left p  { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 40px; }
+  .steps-list { display: flex; flex-direction: column; gap: 20px; }
+  .step-item { display: flex; gap: 14px; align-items: flex-start; }
+  .step-bullet { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.2); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-item h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .step-item p  { font-size: 13px; color: rgba(255,255,255,0.55); }
+  .auth-right { background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 48px 56px; overflow-y: auto; }
+  .auth-form { width: 100%; max-width: 400px; }
+  .auth-form h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+  .auth-form .subtitle { font-size: 15px; color: var(--ink-3); margin-bottom: 24px; }
+  .role-toggle { display: flex; gap: 0; border: 1.5px solid var(--border-2); border-radius: var(--r-md); overflow: hidden; margin-bottom: 24px; }
+  .role-toggle-btn { flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink-2); background: var(--bg); border: none; font-family: inherit; transition: all 0.15s; }
+  .role-toggle-btn.active { background: var(--green); color: #fff; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .login-cta { text-align: center; margin-top: 20px; font-size: 14px; color: var(--ink-3); }
+  .login-cta a { color: var(--green); font-weight: 600; text-decoration: none; }
+  .login-cta a:hover { text-decoration: underline; }
+  .error-msg { background: #fde8e8; color: #c0392b; padding: 10px 14px; border-radius: var(--r-md); font-size: 13px; font-weight: 500; margin-bottom: 16px; display: none; }
+  .student-field { }
+  .staff-field   { display: none; }
+  @media (max-width: 768px) { .auth-layout { grid-template-columns: 1fr; } .auth-left { display: none; } .auth-right { padding: 40px 24px; min-height: 100vh; } .form-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="auth-layout">
+  <div class="auth-left">
+    <a href="/" class="auth-brand"><div class="auth-brand-mark"><img src="/images/logo.png" alt="Complaint Box Logo"></div><div class="auth-brand-name">Complaint Box</div></a>
+    <h2>Join the campus complaint system</h2>
+    <p>Create your account to start submitting and tracking complaints through our secure platform.</p>
+    <div class="steps-list">
+      <div class="step-item"><div class="step-bullet">1</div><div><h4>Choose your role</h4><p>Select whether you're a student or service staff member</p></div></div>
+      <div class="step-item"><div class="step-bullet">2</div><div><h4>Fill your details</h4><p>Enter your name, institutional ID, and contact info</p></div></div>
+      <div class="step-item"><div class="step-bullet">3</div><div><h4>Start using the system</h4><p>Submit complaints or manage them right away</p></div></div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-form">
+      <h1>Create account</h1>
+      <p class="subtitle">Select your role to get started</p>
+
+      <div class="role-toggle">
+        <button class="role-toggle-btn active" id="btn-student" onclick="setRole('student')">🎓 Student</button>
+        <button class="role-toggle-btn" id="btn-staff" onclick="setRole('staff')">🔧 Service Staff</button>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First name</label>
+          <input type="text" class="form-input" id="fname" placeholder="Tshering">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last name</label>
+          <input type="text" class="form-input" id="lname" placeholder="Tandin">
+        </div>
+      </div>
+
+      <div class="form-group student-field" id="studentIdGroup">
+        <label class="form-label">Student ID</label>
+        <input type="text" class="form-input" id="student_id" placeholder="02230001">
+      </div>
+
+      <div class="form-group staff-field" id="deptGroup">
+        <label class="form-label">Department</label>
+        <input type="text" class="form-input" id="department" placeholder="IT, Facilities, Maintenance...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input type="email" class="form-input" id="email" placeholder="student@cit.bt">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="password" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm password</label>
+          <input type="password" class="form-input" id="confirm" placeholder="••••••••">
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg btn-full" id="registerBtn" onclick="doRegister()">Create account →</button>
+      <div class="login-cta">Already have an account? <a href="/login">Sign in here</a></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentRole = 'student';
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('btn-student').classList.toggle('active', role === 'student');
+    document.getElementById('btn-staff').classList.toggle('active', role === 'staff');
+    document.getElementById('studentIdGroup').style.display = role === 'student' ? '' : 'none';
+    document.getElementById('deptGroup').style.display = role === 'staff' ? '' : 'none';
+  }
+
+  async function doRegister() {
+    const fname    = document.getElementById('fname').value.trim();
+    const lname    = document.getElementById('lname').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm  = document.getElementById('confirm').value;
+    const sid      = document.getElementById('student_id').value.trim();
+    const dept     = document.getElementById('department').value.trim();
+    const errEl    = document.getElementById('errorMsg');
+    errEl.style.display = 'none';
+
+    if (!fname || !email || !password) {
+      errEl.textContent = 'First name, email and password are required'; errEl.style.display = 'block'; return;
+    }
+    if (password !== confirm) {
+      errEl.textContent = 'Passwords do not match'; errEl.style.display = 'block'; return;
+    }
+
+    const btn = document.getElementById('registerBtn');
+    btn.textContent = 'Creating account...'; btn.disabled = true;
+
+    const payload = { fname, lname, email, password, role: currentRole };
+    if (currentRole === 'student') payload.student_id = sid;
+    if (currentRole === 'staff')   payload.department = dept;
+
+    try {
+      const res  = await fetch('/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('Account created! Please sign in.');
+        window.location.href = '/login';
+      } else {
+        errEl.textContent = data.error || 'Registration failed'; errEl.style.display = 'block';
+      }
+    } catch {
+      errEl.textContent = 'Network error — please try again'; errEl.style.display = 'block';
+    } finally {
+      btn.textContent = 'Create account →'; btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
